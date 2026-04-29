@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Dashboard | 대학생 갓생 살기</title>
+    <style>
+        /* [Design] CSS 변수 설정 - 부드러운 파스텔 톤 */
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --primary-color: #74b9ff;
+            --secondary-color: #a29bfe;
+            --accent-color: #55efc4;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --border-radius: 16px;
+            --shadow: 0 10px 20px rgba(0,0,0,0,05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* [Header & Search] 상단 제목 및 검색바 */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .search-area {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-area input {
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 2px solid #eee;
+            outline: none;
+            transition: 0.3s;
+            font-size: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .search-area input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .search-area button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* [Grid Layout] 3개 섹션 배치 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* [UI Components] 입력창 및 리스트 스타일 */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="date"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f1f1;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .list-item:last-child { border-bottom: none; }
+
+        .item-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: var(--text-sub);
+            opacity: 0.6;
+        }
+
+        .btn-delete {
+            background: #ff7675;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+        }
+
+        /* [Specific Styles] 수업 관리 카드 */
+        .class-card-item {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .class-header {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #ffeaa7;
+        }
+
+        .memo-text {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* [Responsive] 모바일 대응 */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 상단 헤더 영역 -->
+        <header>
+            <h1>My Daily Dashboard</h1>
+            <div class="search-area">
+                <input type="text" id="searchInput" placeholder="구글에서 검색할 내용을 입력하세요...">
+                <button onclick="googleSearch()">검색</button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- 1. 일정 관리 섹션 -->
+            <section class="card" id="schedule-section">
+                <h2>📅 Schedule</h2>
+                <div class="input-group">
+                    <input type="date" id="scheduleDate">
+                    <input type="text" id="scheduleText" placeholder="일정을 입력하세요">
+                    <button class="btn-add" onclick="addSchedule()">추가</button>
+                </div>
+                <div id="scheduleList">
+                    <!-- 리스트가 동적으로 추가됨 -->
+                </div>
+            </section>
+
+            <!-- 2. 할 일 목록 섹션 -->
+            <section class="card" id="todo-section">
+                <h2>✅ To-do List</h2>
+                <div class="input-group">
+                    <input type="text" id="todoInput" placeholder="새로운 할 일을 추가하세요">
+                    <button class="btn-add" onclick="addTodo()">추가</button>
+                </div>
+                <div id="todoList">
+                    <!-- 리스트가 동적으로 추가됨 -->
+                </div>
+            </section>
+
+            <!-- 3. 수업 관리 섹션 -->
+            <section class="card" id="class-section">
+                <h2>🎓 Class Tracker</h2>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;">
+                    <input type="text" id="className" placeholder="수업명">
+                    <input type="text" id="classStatus" placeholder="상태 (예: 과제 있음, 시험 예정)">
+                    <input type="text" id="classMemo" placeholder="간단한 메모">
+                    <button class="btn-add" onclick="addClass()">수업 추가</button>
+                </div>
+                <div id="classList">
+                    <!-- 리스트가 동적으로 추가됨 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /* [JavaScript] 데이터 관리 및 인터랙션 */
+
+        // 1. 공통 데이터 초기화 (localStorage)
+        let schedules = JSON.parse(localStorage.getItem('schedules')) || [];
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let classes = JSON.parse(localStorage.getItem('classes')) || [];
+
+        window.onload = () => {
+            renderSchedule();
+            renderTodo();
+            renderClass();
+        };
+
+        // 2. 검색 기능
+        function googleSearch() {
+            const query = document.getElementById('searchInput').value;
+            if (query) {
+                window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+            }
+        }
+
+        // 3. 일정 관리 (Schedule) 기능
+        function addSchedule() {
+            const date = document.getElementById('scheduleDate').value;
+            const text = document.getElementById('scheduleText').value;
+            if (!date || !text) return alert("날짜와 일정을 모두 입력해주세요.");
+
+            const item = { id: Date.now(), date, text, completed: false };
+            schedules.push(item);
+            saveAndRender('schedules', schedules, renderSchedule);
+            document.getElementById('scheduleText').value = '';
+        }
+
+        function toggleSchedule(id) {
+            schedules = schedules.map(s => s.id === id ? { ...s, completed: !s.completed } : s);
+            saveAndRender('schedules', schedules, renderSchedule);
+        }
+
+        function deleteSchedule(id) {
+            schedules = schedules.filter(s => s.id !== id);
+            saveAndRender('schedules', schedules, renderSchedule);
+        }
+
+        function renderSchedule() {
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = schedules.sort((a, b) => new Date(a.date) - new Date(b.date)).map(s => `
+                <div class="list-item">
+                    <div class="item-content">
+                        <input type="checkbox" ${s.completed ? 'checked' : ''} onchange="toggleSchedule(${s.id})">
+                        <span class="${s.completed ? 'completed' : ''}"><strong>[${s.date}]</strong> ${s.text}</span>
+                    </div>
+                    <button class="btn-delete" onclick="deleteSchedule(${s.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // 4. 할 일 목록 (To-do) 기능
+        function addTodo() {
+            const text = document.getElementById('todoInput').value;
+            if (!text) return;
+
+            const item = { id: Date.now(), text, completed: false };
+            todos.push(item);
+            saveAndRender('todos', todos, renderTodo);
+            document.getElementById('todoInput').value = '';
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveAndRender('todos', todos, renderTodo);
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveAndRender('todos', todos, renderTodo);
+        }
+
+        function renderTodo() {
+            const list = document.getElementById('todoList');
+            list.innerHTML = todos.map(t => `
+                <div class="list-item">
+                    <div class="item-content">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id})">
+                        <span class="${t.completed ? 'completed' : ''}">${t.text}</span>
+                    </div>
+                    <button class="btn-delete" onclick="deleteTodo(${t.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // 5. 수업 관리 (Class Tracker) 기능
+        function addClass() {
+            const name = document.getElementById('className').value;
+            const status = document.getElementById('classStatus').value;
+            const memo = document.getElementById('classMemo').value;
+            
+            if (!name) return alert("수업명을 입력해주세요.");
+
+            const item = { id: Date.now(), name, status, memo };
+            classes.push(item);
+            saveAndRender('classes', classes, renderClass);
+            
+            document.getElementById('className').value = '';
+            document.getElementById('classStatus').value = '';
+            document.getElementById('classMemo').value = '';
+        }
+
+        function deleteClass(id) {
+            classes = classes.filter(c => c.id !== id);
+            saveAndRender('classes', classes, renderClass);
+        }
+
+        function renderClass() {
+            const list = document.getElementById('classList');
+            list.innerHTML = classes.map(c => `
+                <div class="class-card-item">
+                    <div class="class-header">
+                        <span>${c.name}</span>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            ${c.status ? `<span class="status-badge">${c.status}</span>` : ''}
+                            <button class="btn-delete" onclick="deleteClass(${c.id})">×</button>
+                        </div>
+                    </div>
+                    <div class="memo-text">${c.memo || '입력된 메모가 없습니다.'}</div>
+                </div>
+            `).join('');
+        }
+
+        // 6. 헬퍼 함수: 데이터 저장 및 렌더링
+        function saveAndRender(key, data, renderFunc) {
+            localStorage.setItem(key, JSON.stringify(data));
+            renderFunc();
+        }
+
+        // 엔터키 지원
+        document.getElementById('searchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') googleSearch(); });
+        document.getElementById('todoInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') addTodo(); });
+    </script>
+</body>
+</html>
